@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Панель управления бизнесом - демо</title><meta name="robots" content="noindex,nofollow">
+<title>Панель управления бизнесом - демо</title><link rel="icon" href="data:,"><meta name="robots" content="noindex,nofollow">
 <style>
 :root{--bg:#f4f4f1;--surf:#fff;--ink:#0b0b0b;--ink2:#52514e;--mut:#898781;--line:#e3e2dc;--good:#2e8b57;--warn:#c98a10;--crit:#c0392b;--info:#4f5b66;--accent:#1f4d3a;--soft:rgba(31,77,58,.08)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15171a;--surf:#1f2226;--ink:#f1f1ee;--ink2:#b8b7b2;--mut:#8b8a85;--line:#32363b;--good:#4fb883;--warn:#e0a526;--crit:#e5584a;--info:#9aa5b0;--accent:#5fb089;--soft:rgba(95,176,137,.12)}}
@@ -115,6 +115,13 @@ td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 @media (max-width:520px){.tn{font-size:11.5px}.tm{font-size:10px}.tm b{font-size:10px}.tv{max-height:66px;min-height:44px;overflow:hidden}.al div:nth-child(n+3){display:none}.chips b:nth-child(n+5){display:none}.tm span{display:none}.tm{padding:3px 5px}.bars.compact .bar:nth-child(n+4){display:none}.t{gap:2px;padding:7px 9px}.num{font-size:22px}.tq{font-size:12px}.tn{-webkit-line-clamp:2}.verdict{font-size:12.5px;padding:5px 8px}.tmbox,.wf{min-height:0}.wfc span{display:none}.wfc b{font-size:10px;margin-top:2px}.heat i:nth-of-type(n+11){display:none}.heat em{display:none}.bars.compact .bar{grid-template-columns:42% 1fr auto;font-size:11px;gap:5px}.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bars.compact{gap:3px}.al{font-size:11px;gap:3px}.al div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chips b{font-size:10.5px;padding:2px 6px}.area{min-height:40px}}
 
 .app{position:relative}
+@media (min-width:900px){.grid{grid-template-columns:repeat(12,minmax(0,1fr))}.grid>.t:nth-child(-n+4){grid-column:span 3}.grid>.t:nth-child(n+5){grid-column:span 4}}
+.pf{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;margin:6px 0}.pfl{font-size:13px}.pfv{font:600 13px system-ui,sans-serif;white-space:nowrap}
+.pfb{position:relative;height:22px}.pfb i{position:absolute;top:0;bottom:0;left:0;display:block;border-radius:3px}
+.pfb .py{background:var(--line);top:-3px;bottom:-3px}.pfb .ac{top:5px;bottom:5px;background:#1f4d3a}.pfb .ac.bad{background:var(--crit)}
+.pfb .pl{width:0;border-left:3px solid var(--ink);top:-5px;bottom:-5px;border-radius:0}
+.goodtxt{color:var(--good)}
+@media (min-width:900px) and (min-height:600px){.app:has(.body>.grid){height:100vh;min-height:0;box-sizing:border-box;overflow:hidden}.app:has(.body>.grid) .body{min-height:0}.body>.grid{grid-auto-rows:minmax(0,1fr);min-height:0}.body>.grid>.t{min-height:0;overflow:hidden}.body>.grid>.t .tv{min-height:0}}
 .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding-right:0}
 .hd h1{margin:0 6px 0 0;font:700 17px/1.2 Georgia,serif}
 .gap{flex:1}
@@ -610,20 +617,21 @@ details.sub>summary .badge{margin-right:6px}
     }).join('') + '</div>';
     var topF = M.finds[0];
     var hasPrev = M.p !== null;
+    var planRev = hasPrev ? M.p.rev * 1.05 : 0; /* демо-план: +5% к прошлому такому же периоду, как в разделе «Продажи» */
     var t = [
       tile('m1', sMoney, 'Что с деньгами', short(M.close), '₽', dl((M.close - M.open) / Math.max(Math.abs(M.open), 1)), area(M.bal.slice(R.a, R.b + 1)),
         'хватает на ' + M.runway.toFixed(1).replace('.', ',') + ' нед. расходов; платежи 14 дн. ' + short(M.nxtSum)),
       tile('m2', statusSales(M), 'Сколько продали', short(M.c.rev), '₽', hasPrev ? dl(M.delta) : '', treemap(segTm),
-        hasPrev ? 'по разрезам, цвет = динамика; слабее всех: ' + esc(worstSeg ? worstSeg.name : '') : 'сравнения с прошлым периодом нет: данных за период мало'),
+        hasPrev ? 'план ' + short(planRev) + ': исполнено ' + pc(M.c.rev / planRev, false) + '; слабее всех: ' + esc(clip(worstSeg ? worstSeg.name : '', 22)) : 'плана и сравнения нет: данных за период мало'),
       tile('m3', sProfit, 'Сколько заработали', pc(M.margin, false), 'рентаб.', '', waterfall(M), 'чистая прибыль ' + short(M.c.net) + '; валовая ' + pc(M.gm, false)),
       tile('m4', sPeople, 'Люди на месте', pc(M.att, false), 'явка', '', heat(M, 5), 'прогулов ' + M.c.tru + ' дн., опозданий ' + M.c.late + '; сотрудников ' + M.H),
       tile('m5', sTax, 'Налоги и долги', short(M.dueTot), '₽ к 28.10', '', taxviz, (M.gap > 0 ? 'не хватает ' + short(M.gap) : 'на счёте хватает') + '; дебиторка ' + short(M.ar)),
       tile('m6', sStock, 'Склад и запасы', String(M.turn), 'дн. запаса', '', stockviz, 'на ' + short(M.stockVal) + '; дефицит ' + M.def.length),
-      tile('m7', sAtt, 'Что требует внимания', String(CARDS.length), 'вопросов', '', al, CARDS.length ? 'у каждого готовое сообщение' : 'срочного нет'),
-      tile('m8', sRisk, 'Риски и проверки', String(M.rCrit + M.rWarn), 'флагов', '', rmx,
-        (topF ? esc(clip(topF.f.text, 90)) : 'замечаний нет') + (M.rNa ? '; не удалось проверить: ' + M.rNa : '')),
+      /* риски и проверки внутри «Что требует внимания»: на входе не больше 7 блоков */
+      tile('m7', sAtt === 'crit' || sRisk === 'crit' ? 'crit' : sAtt, 'Что требует внимания', String(CARDS.length), 'вопросов', '', al,
+        (CARDS.length ? 'у каждого готовое сообщение' : 'срочного нет') + '; проверки: ' + (M.rCrit + M.rWarn) + ' флагов'),
     ];
-    var verdict = 'Выручка за ' + R.len + ' дн. <b>' + short(M.c.rev) + '</b>' + (hasPrev ? ', ' + pc(M.delta) + ' к прошлым ' + R.len + ' дн.' : '') + '; рентабельность ' + pc(M.margin, false) +
+    var verdict = 'Выручка за ' + R.len + ' дн. <b>' + short(M.c.rev) + '</b>' + (hasPrev ? ', ' + pc(M.delta) + ' к прошлым ' + R.len + ' дн., план исполнен на ' + pc(M.c.rev / planRev, false) : '') + '; рентабельность ' + pc(M.margin, false) +
       '. <b>Главное:</b> ' + esc(CARDS.length ? CARDS[0].title : 'критичных вопросов нет');
     return '<div class="verdict">' + verdict + '</div><div class="grid">' + t.join('') + '</div>';
   }
@@ -818,6 +826,16 @@ details.sub>summary .badge{margin-right:6px}
       sub('Данные: платежи по графику (ближайшие)', dtable('nxt', [{ h: 'Дата', fmt: function (v) { return dmy(v); } }, { h: 'Платёж' }, { h: 'Сумма', num: true, total: true, fmt: function (v) { return rub(v); } }, { h: 'Юрлицо' }], up, { sort: 0, dir: 1 }), up.length + ' платежей');
   }
 
+  /* план-факт в нотации IBCS: строки [название, факт, план, прошлый] */
+  function planFact(rows) {
+    var mx = Math.max.apply(null, rows.map(function (r) { return Math.max(r[1], r[2], r[3]); }).concat([1]));
+    return rows.map(function (r) {
+      var w = function (v) { return (100 * v / mx).toFixed(1) + '%'; }, ok = r[1] >= r[2];
+      return '<div class="pf"><div class="pfl">' + esc(r[0]) + '</div><div class="pfb"><i class="py" style="width:' + w(r[3]) + '"></i><i class="ac ' + (ok ? 'good' : 'bad') + '" style="width:' + w(r[1]) + '"></i><i class="pl" style="left:' + w(r[2]) + '"></i></div>' +
+        '<div class="pfv">' + short(r[1]) + ' из ' + short(r[2]) + ' <span class="' + (ok ? 'goodtxt' : 'badtxt') + '">' + (ok ? '+' : '−') + short(Math.abs(r[1] - r[2])) + '</span></div></div>';
+    }).join('');
+  }
+
   /* ===== Продажи ===== */
   function secSales(M) {
     var R = M.R, c = M.c, es = M.es, st = statusSales(M);
@@ -858,6 +876,8 @@ details.sub>summary .badge{margin-right:6px}
       kpis([{ l: 'Выручка', v: short(c.rev), d: M.p ? dl(M.delta) : '', s: st }, { l: 'В среднем за день', v: short(avgDay), d: 'лучший день ' + short(M.revDaily[bestI]) + ' (' + labs[bestI] + ')' },
         { l: 'Валовая маржа', v: pc(M.gm, false), d: short(c.gross) }, { l: 'К плану (+5%)', v: M.p ? (planGap > 0 ? '−' + short(planGap) : '+' + short(-planGap)) : '—', d: M.p ? 'план ' + short(plan) : '', s: M.p && planGap > 0 ? 'warn' : 'good' }]) +
       insights(ins) +
+      (M.p ? panel('План-факт', 'факт - тёмная полоса, план - чёрная черта, прошлый период - серая подложка', planFact([['Выручка', c.rev, plan, M.p.rev]]),
+        'Исполнено ' + pc(c.rev / plan, false) + ' плана. ' + (planGap > 0 ? 'Чтобы догнать, нужно +' + short(planGap / Math.max(1, R.len)) + ' в день.' : 'План выполнен.')) : '') +
       (M.p ? panel('Что изменило выручку', 'вклад каждого разреза в разницу с прошлым периодом', wfall(bridge), 'Слева выручка прошлого периода, справа текущая; зелёные и оранжевые столбцы показывают, кто прибавил и кто потерял. Сумма вкладов равна общей разнице ' + short(c.rev - M.p.rev) + '.') : '') +
       panel('Динамика по дням' + (M.p ? ' и прошлый период' : ''), 'пунктир: такой же период раньше', lineChart(series, labs), 'Недельная «пила» это выходные. Лучший день ' + labs[bestI] + ' (' + short(M.revDaily[bestI]) + '); сравнивайте уровень пиков, а не отдельные дни.') +
       panel('По разрезам', M.multiLine ? 'по направлениям; детали по разрезам в таблице' : 'по ' + (LINES[S.lines[0]].segs.length) + ' разрезам', bars(units.slice().sort(function (a, b) { return b.c - a.c; }).map(function (x) { return [x.label || x.name, x.c, x.d < -0.05 ? 'bad' : (x.d > 0.03 ? 'good' : '')]; })) + tab, 'Красные полосы: разрез упал более чем на 5% к прошлому периоду, зелёные: вырос более чем на 3%.') +
@@ -1031,7 +1051,8 @@ details.sub>summary .badge{margin-right:6px}
       return sub(badgeH + esc(c.title), '<p><b>Что видим.</b> ' + esc(c.see) + '</p><p><b>Почему важно.</b> ' + esc(c.why) + '</p><div class="todo"><b>Что сделать.</b> ' + esc(c.todo) + '</div>' + cardMsg(c.to, c.msg, 'c' + i + ':' + c.title.slice(0, 40)), '', c.sev === 'crit');
     }).join('');
     return head(M, 'Что требует внимания', CARDS.some(function (c) { return c.sev === 'crit'; }) ? 'crit' : (CARDS.length ? 'warn' : 'good'), String(CARDS.length),
-      'Сначала срочное. Внутри каждого вопроса: что видим, почему важно, что сделать и готовое сообщение, кому отправить. Список пересчитывается по выбранным периоду, отрасли и юрлицам.') + (html || '<p>Вопросов нет.</p>');
+      'Сначала срочное. Внутри каждого вопроса: что видим, почему важно, что сделать и готовое сообщение, кому отправить. Список пересчитывается по выбранным периоду, отрасли и юрлицам.') +
+      '<p><button type="button" class="srcbtn" data-go="m8">Риски и проверки: ' + (M.rCrit + M.rWarn) + ' флагов по реестрам ›</button></p>' + (html || '<p>Вопросов нет.</p>');
   }
   function secRisk(M) {
     var ent = '<div class="tw"><table><thead><tr><th>Юрлицо</th><th>ИНН</th>' + AREAS.map(function (a) { return '<th>' + a[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + M.rk.map(function (x) {
